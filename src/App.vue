@@ -19,7 +19,7 @@ import UjFoglalas from './components/UjFoglalas.vue';
             </div>
         </nav>
         <div class="p-5">
-            <div class="d-flex">
+            <div class="d-flex flex-wrap">
                 <div>
                     <p class="sneaky-cim">🔆 recepciós munkafelület</p>
                     <h1>

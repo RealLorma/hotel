@@ -5,27 +5,20 @@
 <template>
     <section>
         <div class="container p-5">
-
             <div class="eyebrow">ÁTTEKINTÉS</div>
-
             <h2>Szobák elérhetősége</h2>
-
             <p class="subtitle">
                 Válasszon időszakot a pontos foglaltság megtekintéséhez.
             </p>
-
             <div class="filters">
-
                 <div class="filter-group">
                     <label for="arrival">Érkezés</label>
                     <input type="date" id="arrival">
                 </div>
-
                 <div class="filter-group">
                     <label for="departure">Távozás</label>
                     <input type="date" id="departure">
                 </div>
-
                 <div class="filter-group">
                     <label for="roomType">Szobatípus</label>
                     <select id="roomType">
@@ -35,15 +28,12 @@
                         <option value="Lakosztály">Lakosztály</option>
                     </select>
                 </div>
-
                 <label class="available-filter">
                     <input type="checkbox" id="availableOnly">
                     Csak szabad szobák
                 </label>
-
             </div>
             <div class="rooms-grid" id="roomsGrid"></div>
-
         </div>
     </section>
 </template>
