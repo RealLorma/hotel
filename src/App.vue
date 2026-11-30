@@ -3,9 +3,18 @@ import Room from './classes/Room.js';
 import AktivFoglalasok from './components/AktivFoglalasok.vue';
 import SzobakElerhetosege from './components/SzobakElerhetosege.vue';
 import UjFoglalas from './components/UjFoglalas.vue';
-import { rooms } from './data/rooms.js';
+import { roomsData } from './data/roomsData.js';
+import { ref } from 'vue';
 
+const rooms = ref([]);
 
+const init = ()=>{
+    for (let i = 0; i < rooms.length; i++) {
+        const r = new Room(rooms[i].name, rooms[i].typeOfRoom, rooms[i].capacity, rooms[i].price);
+        rooms.value.push(r);
+    }
+}
+init()
 </script>
 
 <template>
@@ -49,7 +58,7 @@ import { rooms } from './data/rooms.js';
         </div>
     </header>
     <main class="bg-light">
-        <SzobakElerhetosege />
+        <SzobakElerhetosege :rooms="rooms"/>
         <UjFoglalas />
         <AktivFoglalasok />
     </main>

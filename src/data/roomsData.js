@@ -1,4 +1,4 @@
-export const rooms = [
+export const roomsData = [
     {
         number: 101,
         typeOfRoom: "Single",
