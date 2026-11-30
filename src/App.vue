@@ -46,7 +46,7 @@ import UjFoglalas from './components/UjFoglalas.vue';
             </div>
         </div>
     </header>
-    <main>
+    <main class="bg-light">
         <SzobakElerhetosege />
         <UjFoglalas />
         <AktivFoglalasok />
