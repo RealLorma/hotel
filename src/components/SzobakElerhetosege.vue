@@ -1,5 +1,12 @@
 <script setup>
 
+
+
+const props = defineProps({
+    rooms: Array
+})
+
+
 </script>
 
 <template>
@@ -33,7 +40,7 @@
                     Csak szabad szobák
                 </label>
             </div>
-            <div class="rooms-grid" id="roomsGrid">
+            <div class="rooms-grid" id="roomsGrid" v-for="r in rooms">
                 <article class="room-card">
                     <div class="card-top">
                         <div class="room-icon">
@@ -42,14 +49,14 @@
                         <span class="status">{{  }}</span>
                     </div>
                     <div class="room-type egyágyas">
-                        {{  }}
+                        {{ r.getTypeOfRoom() }}
                     </div>
                     <h3 class="room-name">
-                        {{  }}. szoba
+                        {{ r.getNumber() }}. szoba
                     </h3>
                     <div class="room-details">
-                        <span>♧{{  }}</span>
-                        <span class="room-price">{{  }} Ft / éj</span>
+                        <span>♧{{ r.getCapacity() }}</span>
+                        <span class="room-price">{{ r.getPrice() }} Ft / éj</span>
                     </div>
                     <button class="book-btn">
                         Szoba foglalása
