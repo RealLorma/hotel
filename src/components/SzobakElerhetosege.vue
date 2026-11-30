@@ -34,7 +34,27 @@
                 </label>
             </div>
             <div class="rooms-grid" id="roomsGrid">
-                
+                <article class="room-card">
+                    <div class="card-top">
+                        <div class="room-icon">
+                            ♙
+                        </div>
+                        <span class="status">{{  }}</span>
+                    </div>
+                    <div class="room-type egyágyas">
+                        {{  }}
+                    </div>
+                    <h3 class="room-name">
+                        {{  }}. szoba
+                    </h3>
+                    <div class="room-details">
+                        <span>♧{{  }}</span>
+                        <span class="room-price">{{  }} Ft / éj</span>
+                    </div>
+                    <button class="book-btn">
+                        Szoba foglalása
+                    </button>
+                </article>
             </div>
         </div>
     </section>
