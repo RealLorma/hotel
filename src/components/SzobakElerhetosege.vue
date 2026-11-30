@@ -33,7 +33,9 @@
                     Csak szabad szobák
                 </label>
             </div>
-            <div class="rooms-grid" id="roomsGrid"></div>
+            <div class="rooms-grid" id="roomsGrid">
+                
+            </div>
         </div>
     </section>
 </template>
