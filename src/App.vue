@@ -69,6 +69,12 @@ import UjFoglalas from './components/UjFoglalas.vue';
 </template>
 
 <style scoped>
+
+h1{
+    font-family: Georgia, serif;
+    font-size: 50px;
+}
+
 .padl{
     padding-left: 50px;
 }
