@@ -1,10 +1,7 @@
 <script setup>
+import { hotelState } from '../state/hotelState';
 
-
-
-const props = defineProps({
-    rooms: Array
-})
+const state = hotelState();
 
 
 </script>
@@ -41,7 +38,7 @@ const props = defineProps({
                 </label>
             </div>
             <div class="rooms-grid" id="roomsGrid">
-                <article class="room-card" v-for="r in rooms" :key="r.getNumber()">
+                <article class="room-card" v-for="r in state.getRooms()" :key="r.getNumber()">
                     <div class="card-top">
                         <div class="room-icon">
                             ♙
@@ -62,7 +59,7 @@ const props = defineProps({
                         <span class="room-price">{{ r.getPrice() }} Ft / éj</span>
                     </div>
 
-                    <button class="book-btn">
+                    <button class="book-btn" @click="addReservation">
                         Szoba foglalása
                     </button>
                 </article>

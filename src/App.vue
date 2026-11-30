@@ -5,20 +5,18 @@ import SzobakElerhetosege from './components/SzobakElerhetosege.vue';
 import UjFoglalas from './components/UjFoglalas.vue';
 import { roomsData } from './data/roomsData.js';
 import { ref } from 'vue';
+import { hotelState } from './state/hotelState.js';
 
-const rooms = ref([]);
-const reservations = ref([]);
+
+const state = hotelState();
 
 const init = ()=>{
     for (let i = 0; i < roomsData.length; i++) {
         const r = new Room(roomsData[i].number, roomsData[i].typeOfRoom, roomsData[i].capacity, roomsData[i].price);
-        rooms.value.push(r);
+        state.addRoom(r);
     }
 }
 
-const add = (r) =>{
-    reservations.value.push(r);
-}
 init()
 </script>
 
@@ -63,8 +61,8 @@ init()
         </div>
     </header>
     <main class="bg-light">
-        <SzobakElerhetosege :rooms="rooms"/>
-        <UjFoglalas @add="add" :rooms="rooms"/>
+        <SzobakElerhetosege/>
+        <UjFoglalas/>
         <AktivFoglalasok />
     </main>
     <footer>
