@@ -39,7 +39,7 @@
                             </span>
                         </td>
                         <td class="date-range">
-                            {{}}
+                            {{ }}
                             <span aria-hidden="true">→</span>
                             {{ }}
                         </td>
