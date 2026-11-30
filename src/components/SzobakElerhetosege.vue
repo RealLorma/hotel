@@ -46,7 +46,7 @@ const props = defineProps({
                         <div class="room-icon">
                             ♙
                         </div>
-                        <span class="status">{{  }}</span>
+                        <span class="status">fog</span>
                     </div>
                     <div class="room-type egyágyas">
                         {{ r.getTypeOfRoom() }}

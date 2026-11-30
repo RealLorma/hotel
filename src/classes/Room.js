@@ -11,14 +11,12 @@ export default class Room {
         this.setCapacity(capacity)
         this.setPrice(price)
 
-        
         this.getNumber = this.getNumber.bind(this)
         this.getTypeOfRoom = this.getTypeOfRoom.bind(this)
         this.getCapacity = this.getCapacity.bind(this)
         this.getPrice = this.getPrice.bind(this)
 
-
-        this.setNumber = this.setNumbsetTypeOfRoomer.bind(this)
+        this.setNumber = this.setNumber.bind(this)
         this.setTypeOfRoom = this.getNumber.bind(this)
         this.setCapacity = this.setCapacity.bind(this)
         this.setPrice = this.setPrice.bind(this)

@@ -9,8 +9,8 @@ import { ref } from 'vue';
 const rooms = ref([]);
 
 const init = ()=>{
-    for (let i = 0; i < rooms.length; i++) {
-        const r = new Room(rooms[i].name, rooms[i].typeOfRoom, rooms[i].capacity, rooms[i].price);
+    for (let i = 0; i < roomsData.length; i++) {
+        const r = new Room(roomsData[i].name, roomsData[i].typeOfRoom, roomsData[i].capacity, roomsData[i].price);
         rooms.value.push(r);
     }
 }
