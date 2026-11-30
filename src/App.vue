@@ -7,12 +7,17 @@ import { roomsData } from './data/roomsData.js';
 import { ref } from 'vue';
 
 const rooms = ref([]);
+const reservations = ref([]);
 
 const init = ()=>{
     for (let i = 0; i < roomsData.length; i++) {
-        const r = new Room(roomsData[i].name, roomsData[i].typeOfRoom, roomsData[i].capacity, roomsData[i].price);
+        const r = new Room(roomsData[i].number, roomsData[i].typeOfRoom, roomsData[i].capacity, roomsData[i].price);
         rooms.value.push(r);
     }
+}
+
+const add = (r) =>{
+    reservations.value.push(r);
 }
 init()
 </script>
@@ -59,7 +64,7 @@ init()
     </header>
     <main class="bg-light">
         <SzobakElerhetosege :rooms="rooms"/>
-        <UjFoglalas />
+        <UjFoglalas @add="add" :rooms="rooms"/>
         <AktivFoglalasok />
     </main>
     <footer>

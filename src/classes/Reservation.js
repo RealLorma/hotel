@@ -15,7 +15,6 @@ export default class Reservation {
         this.setLeaveDate(leaveDate)
         this.setNumberOfGuests(numberOfGuests)
 
-
         this.setId = this.setId.bind(this)
         this.setName = this.setName.bind(this)
         this.setRoomNumber = this.setRoomNumber.bind(this)

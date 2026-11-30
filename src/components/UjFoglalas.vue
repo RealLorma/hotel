@@ -1,5 +1,21 @@
 <script setup>
+import { ref } from 'vue';
 
+
+
+const props = defineProps({
+    rooms: Array
+})
+
+const name = ref("");
+const roomNumber = ref();
+const numberOfGuests = ref();
+const arriveDate = ref();
+const leaveDate = ref();
+
+const addRes = ()=>{
+    
+}
 </script>
 
 <template>
@@ -47,7 +63,7 @@
                         </label>
                         <div class="input-with-icon">
                             <span class="input-icon">♙</span>
-                            <input type="text" id="guestName" placeholder="pl. Kiss Júlia">
+                            <input type="text" id="guestName" placeholder="pl. Kiss Júlia" v-model="name">
                         </div>
                     </div>
                     <div class="form-row">
@@ -55,15 +71,16 @@
                             <label for="room">
                                 Szoba
                             </label>
-                            <select id="room">
+                            <select id="room" v-model="roomNumber">
                                 <option value="">Válasszon szobát</option>
+                                <option v-for="r in rooms" :value="r.getNumber()">{{ r.getNumber() }}</option>
                             </select>
                         </div>
                         <div class="form-group">
                             <label for="guests">
                                 Vendégek
                             </label>
-                            <input type="number" id="guests" placeholder="">
+                            <input type="number" id="guests" placeholder="" v-model="numberOfGuests">
                         </div>
                     </div>
                     <div class="form-row equal">
@@ -71,16 +88,16 @@
                             <label for="arrival">
                                 Érkezés
                             </label>
-                            <input type="date" id="arrival">
+                            <input type="date" id="arrival" v-model="arriveDate">
                         </div>
                         <div class="form-group">
                             <label for="departure">
                                 Távozás
                             </label>
-                            <input type="date" id="departure">
+                            <input type="date" id="departure" v-model="leaveDate">
                         </div>
                     </div>
-                    <button type="button" class="submit-button">
+                    <button type="button" class="submit-button" @click="addRes">
                         ✓ Foglalás rögzítése
                     </button>
                 </form>
