@@ -40,24 +40,28 @@ const props = defineProps({
                     Csak szabad szobák
                 </label>
             </div>
-            <div class="rooms-grid" id="roomsGrid" v-for="r in rooms">
-                <article class="room-card">
+            <div class="rooms-grid" id="roomsGrid">
+                <article class="room-card" v-for="r in rooms" :key="r.getNumber()">
                     <div class="card-top">
                         <div class="room-icon">
                             ♙
                         </div>
-                        <span class="status">fog</span>
+                        <span class="status">Szabad</span>
                     </div>
+
                     <div class="room-type egyágyas">
                         {{ r.getTypeOfRoom() }}
                     </div>
+
                     <h3 class="room-name">
                         {{ r.getNumber() }}. szoba
                     </h3>
+
                     <div class="room-details">
-                        <span>♧{{ r.getCapacity() }}</span>
+                        <span>♧ {{ r.getCapacity() }}</span>
                         <span class="room-price">{{ r.getPrice() }} Ft / éj</span>
                     </div>
+
                     <button class="book-btn">
                         Szoba foglalása
                     </button>
@@ -68,6 +72,12 @@ const props = defineProps({
 </template>
 
 <style scoped>
+.rooms-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -155,11 +165,7 @@ h2 {
     color: #52645d;
 }
 
-.rooms-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-}
+
 
 .room-card {
     background: #fff;
