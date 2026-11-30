@@ -1,19 +1,11 @@
 <script setup>
+import Room from './classes/Room.js';
 import AktivFoglalasok from './components/AktivFoglalasok.vue';
 import SzobakElerhetosege from './components/SzobakElerhetosege.vue';
 import UjFoglalas from './components/UjFoglalas.vue';
 import { rooms } from './data/rooms.js';
-import { hotelState } from './state/store.js';
 
-const hotelState = hotelState();
 
-const init = ()=>{
-    for (let i = 0; i < rooms.length; i++) {
-        const r = rooms[i];
-        hotelState.addRoom(r);
-    }
-}
-init()
 </script>
 
 <template>
