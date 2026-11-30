@@ -175,12 +175,40 @@ h2 {
     font-weight: bold;
 }
 
+.status::before {
+    content: '';
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-right: 4px;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: 1px;
+}
+
+.status.occupied {
+    background: #f5eee5;
+    color: #b56d28;
+}
+
 .room-type {
     color: #c78a32;
     font-size: 9px;
     font-weight: bold;
     letter-spacing: 1px;
     margin-bottom: 5px;
+}
+
+.room-type.kétágyas {
+    color: #46709a;
+}
+
+.room-type.lakosztály {
+    color: #c77b2a;
+}
+
+.room-type.egyágyas {
+    color: #c78a32;
 }
 
 .room-name {
