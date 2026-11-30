@@ -55,6 +55,13 @@ export const hotelState = defineStore('hotelstate', ()=>{
             }
         }
     }
+    function getNewId(){
+        return "id" + Math.random().toString(16).slice(2)
+    }
 
-    return {addRoom ,getRoom, getRooms, addReservation, getReservation, updateReservation, removeReservation}
+    function getReservations(){
+        return reservations.value;
+    }
+
+    return {getReservations,getNewId,addRoom ,getRoom, getRooms, addReservation, getReservation, updateReservation, removeReservation}
 })

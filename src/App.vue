@@ -6,6 +6,8 @@ import UjFoglalas from './components/UjFoglalas.vue';
 import { roomsData } from './data/roomsData.js';
 import { ref } from 'vue';
 import { hotelState } from './state/hotelState.js';
+import { reservationsData } from './data/reservationData.js';
+import Reservation from './classes/Reservation.js';
 
 
 const state = hotelState();
@@ -15,7 +17,14 @@ const init = ()=>{
         const r = new Room(roomsData[i].number, roomsData[i].typeOfRoom, roomsData[i].capacity, roomsData[i].price);
         state.addRoom(r);
     }
+
+    for (let i = 0; i < reservationsData.length; i++) {
+        var c = reservationsData[i];
+        state.addReservation(new Reservation(c.id, c.name, c.roomNumber, c.arriveDate, c.leaveDate, c.numberOfGuests))
+        
+    }
 }
+    
 
 init()
 </script>

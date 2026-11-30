@@ -59,7 +59,7 @@ const state = hotelState();
                         <span class="room-price">{{ r.getPrice() }} Ft / éj</span>
                     </div>
 
-                    <button class="book-btn" @click="addReservation">
+                    <button class="book-btn" @click="addReservation(r)">
                         Szoba foglalása
                     </button>
                 </article>

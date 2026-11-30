@@ -1,4 +1,4 @@
-const reservations = [
+export const reservationsData = [
     {
         id: 1,
         name: "Kovács Péter",
@@ -64,5 +64,3 @@ const reservations = [
         numberOfGuests: 3
     }
 ];
-
-export default reservations;

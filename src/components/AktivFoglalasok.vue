@@ -1,5 +1,9 @@
 <script setup>
+import { hotelState } from '../state/hotelState';
 
+
+
+const state = hotelState();
 </script>
 
 <template>
@@ -29,21 +33,21 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td class="reservation-id">#{{  }}</td>
-                        <td class="guest-name">{{ }}</td>
+                    <tr v-for="r in state.getReservations()">
+                        <td class="reservation-id">#{{ r.getId() }}</td>
+                        <td class="guest-name">{{ r.getName() }}</td>
                         <td>
-                            <span class="room-number">{{ }}</span>
+                            <span class="room-number">{{ r.getRoomNumber() }}</span>
                             <span class="room-type">
-                                {{  }}
+                                {{ }}
                             </span>
                         </td>
                         <td class="date-range">
-                            {{ }}
+                            {{r.getArriveDate() }}
                             <span aria-hidden="true">→</span>
-                            {{ }}
+                            {{ r.getLeaveDate() }}
                         </td>
-                        <td>{{ }}</td>
+                        <td>{{r.getNumberOfGuests() }}</td>
                         <td>
                             <div class="reservation-actions">
                                 <button type="button" class="action-button edit-button"

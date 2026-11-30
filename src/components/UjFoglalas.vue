@@ -1,11 +1,9 @@
 <script setup>
 import { ref } from 'vue';
+import { hotelState } from '../state/hotelState';
+import Reservation from '../classes/Reservation'
 
-
-
-const props = defineProps({
-    rooms: Array
-})
+const state = hotelState()
 
 const name = ref("");
 const roomNumber = ref();
@@ -13,8 +11,8 @@ const numberOfGuests = ref();
 const arriveDate = ref();
 const leaveDate = ref();
 
-const addRes = ()=>{
-    
+const addRes = () => {
+    state.addReservation(new Reservation(state.getNewId, name.value, roomNumber.value, arriveDate.value, leaveDate.value, numberOfGuests.value))
 }
 </script>
 
@@ -73,7 +71,8 @@ const addRes = ()=>{
                             </label>
                             <select id="room" v-model="roomNumber">
                                 <option value="">Válasszon szobát</option>
-                                <option v-for="r in rooms" :value="r.getNumber()">{{ r.getNumber() }}</option>
+                                <option v-for="r in state.getRooms()" :value="r.getNumber()">{{ r.getNumber() }}
+                                </option>
                             </select>
                         </div>
                         <div class="form-group">
@@ -97,7 +96,7 @@ const addRes = ()=>{
                             <input type="date" id="departure" v-model="leaveDate">
                         </div>
                     </div>
-                    <button type="button" class="submit-button" @click="addRes">
+                    <button type="button" class="submit-button" @click="addReservation">
                         ✓ Foglalás rögzítése
                     </button>
                 </form>
