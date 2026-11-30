@@ -12,7 +12,8 @@ const arriveDate = ref();
 const leaveDate = ref();
 
 const addRes = () => {
-    state.addReservation(new Reservation(state.getNewId, name.value, roomNumber.value, arriveDate.value, leaveDate.value, numberOfGuests.value))
+    state.addReservation(new Reservation(state.getNewId(), name.value, roomNumber.value, arriveDate.value, leaveDate.value, numberOfGuests.value))
+    name.value = roomNumber.value = numberOfGuests.value = arriveDate.value = leaveDate.value = ""
 }
 </script>
 
@@ -96,7 +97,7 @@ const addRes = () => {
                             <input type="date" id="departure" v-model="leaveDate">
                         </div>
                     </div>
-                    <button type="button" class="submit-button" @click="addReservation">
+                    <button type="button" class="submit-button" @click="addRes">
                         ✓ Foglalás rögzítése
                     </button>
                 </form>
