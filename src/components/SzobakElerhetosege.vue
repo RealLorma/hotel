@@ -1,9 +1,28 @@
 <script setup>
+import { computed, ref } from 'vue';
 import { hotelState } from '../state/hotelState';
 
 const state = hotelState();
+const arrival = ref("");
+const departure = ref("");
+const roomType = ref("all");
+const availableOnly = ref(false);
 
+const filteredRooms = computed(() => state.getRooms().filter(room => {
+    const typeMatches = roomType.value === "all" || room.getTypeOfRoom() === roomType.value;
+    const availabilityMatches = !availableOnly.value || !arrival.value || !departure.value ||
+        state.isRoomAvailable(room.getNumber(), arrival.value, departure.value);
+    return typeMatches && availabilityMatches;
+}));
 
+const isAvailable = (room) => {
+    if (!arrival.value || !departure.value || arrival.value >= departure.value) return true;
+    return state.isRoomAvailable(room.getNumber(), arrival.value, departure.value);
+};
+
+const addReservation = (room) => {
+    document.getElementById('uj-foglalas')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
 </script>
 
 <template>
@@ -11,58 +30,22 @@ const state = hotelState();
         <div class="container p-5">
             <div class="eyebrow">ÁTTEKINTÉS</div>
             <h2>Szobák elérhetősége</h2>
-            <p class="subtitle">
-                Válasszon időszakot a pontos foglaltság megtekintéséhez.
-            </p>
+            <p class="subtitle">Válasszon időszakot a pontos foglaltság megtekintéséhez.</p>
             <div class="filters">
-                <div class="filter-group">
-                    <label for="arrival">Érkezés</label>
-                    <input type="date" id="arrival">
-                </div>
-                <div class="filter-group">
-                    <label for="departure">Távozás</label>
-                    <input type="date" id="departure">
-                </div>
-                <div class="filter-group">
-                    <label for="roomType">Szobatípus</label>
-                    <select id="roomType">
-                        <option value="all">Mindegyik</option>
-                        <option value="Egyágyas">Egyágyas</option>
-                        <option value="Kétágyas">Kétágyas</option>
-                        <option value="Lakosztály">Lakosztály</option>
-                    </select>
-                </div>
-                <label class="available-filter">
-                    <input type="checkbox" id="availableOnly">
-                    Csak szabad szobák
-                </label>
+                <div class="filter-group"><label for="availabilityArrival">Érkezés</label><input v-model="arrival" type="date" id="availabilityArrival"></div>
+                <div class="filter-group"><label for="availabilityDeparture">Távozás</label><input v-model="departure" type="date" id="availabilityDeparture"></div>
+                <div class="filter-group"><label for="roomType">Szobatípus</label><select v-model="roomType" id="roomType"><option value="all">Mindegyik</option><option value="Single">Egyágyas</option><option value="Double">Kétágyas</option><option value="Triple">Háromágyas</option><option value="Family">Családi</option><option value="Suite">Lakosztály</option><option value="Deluxe">Deluxe</option></select></div>
+                <label class="available-filter"><input v-model="availableOnly" type="checkbox" id="availableOnly">Csak szabad szobák</label>
             </div>
             <div class="rooms-grid" id="roomsGrid">
-                <article class="room-card" v-for="r in state.getRooms()" :key="r.getNumber()">
-                    <div class="card-top">
-                        <div class="room-icon">
-                            ♙
-                        </div>
-                        <span class="status">Szabad</span>
-                    </div>
-
-                    <div class="room-type egyágyas">
-                        {{ r.getTypeOfRoom() }}
-                    </div>
-
-                    <h3 class="room-name">
-                        {{ r.getNumber() }}. szoba
-                    </h3>
-
-                    <div class="room-details">
-                        <span>♧ {{ r.getCapacity() }}</span>
-                        <span class="room-price">{{ r.getPrice() }} Ft / éj</span>
-                    </div>
-
-                    <button class="book-btn" @click="addReservation(r)">
-                        Szoba foglalása
-                    </button>
+                <article class="room-card" v-for="room in filteredRooms" :key="room.getNumber()">
+                    <div class="card-top"><div class="room-icon">♙</div><span class="status" :class="{ occupied: !isAvailable(room) }">{{ isAvailable(room) ? 'Szabad' : 'Foglalt' }}</span></div>
+                    <div class="room-type" :class="room.getTypeOfRoom().toLowerCase()">{{ room.getTypeOfRoom() }}</div>
+                    <h3 class="room-name">{{ room.getNumber() }}. szoba</h3>
+                    <div class="room-details"><span>♧ {{ room.getCapacity() }} fő</span><span class="room-price">{{ room.getPrice().toLocaleString('hu-HU') }} Ft / éj</span></div>
+                    <button class="book-btn" :disabled="!isAvailable(room)" @click="addReservation(room)">{{ isAvailable(room) ? 'Szoba foglalása' : 'Nem foglalható' }}</button>
                 </article>
+                <p v-if="filteredRooms.length === 0" class="empty-message">Nincs a szűrésnek megfelelő szoba.</p>
             </div>
         </div>
     </section>

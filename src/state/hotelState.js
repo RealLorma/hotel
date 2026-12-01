@@ -1,67 +1,79 @@
-import { createPinia, defineStore } from "pinia";
+import { defineStore } from "pinia";
 import { ref } from "vue";
-import Room from "../classes/Room";
 
-export const hotelState = defineStore('hotelstate', ()=>{
+export const hotelState = defineStore('hotelstate', () => {
     const rooms = ref([]);
     const reservations = ref([]);
 
-    function addRoom(r){
-        rooms.value.push(r)
-    }
-
-    function getRoom(roomNumber){
-        for (let i = 0; i < rooms.value.length; i++) {
-            const r = rooms.value[i]
-            if (r.getNumber() == roomNumber){
-                return r;
-            }
+    function addRoom(room) {
+        if (!rooms.value.some(existing => existing.getNumber() == room.getNumber())) {
+            rooms.value.push(room);
         }
-        return null;
     }
 
-    function getRooms(){
+    function getRoom(roomNumber) {
+        return rooms.value.find(room => room.getNumber() == roomNumber) || null;
+    }
+
+    function getRooms() {
         return rooms.value;
     }
 
-    function addReservation(r){
-        reservations.value.push(r);
+    function addReservation(reservation) {
+        reservations.value.push(reservation);
     }
 
-    function getReservation(id){
-        for (let i = 0; i < reservations.value.length; i++) {
-            const r = reservations.value[i]
-            if (r.getId() == id){
-                return r;
-            }
+    function getReservation(id) {
+        return reservations.value.find(reservation => reservation.getId() == id) || null;
+    }
+
+    function updateReservation(id, newReservation) {
+        const index = reservations.value.findIndex(reservation => reservation.getId() == id);
+        if (index !== -1) {
+            reservations.value[index] = newReservation;
+            return true;
         }
-        return null;
+        return false;
     }
 
-    function updateReservation(id, newReservation){
-        for (let i = 0; i < reservations.value.length; i++) {
-            const r = reservations.value[i]
-            if (r.getId() == id){
-                r = newReservation;
-            }
+    function removeReservation(id) {
+        const index = reservations.value.findIndex(reservation => reservation.getId() == id);
+        if (index !== -1) {
+            reservations.value.splice(index, 1);
+            return true;
         }
+        return false;
     }
 
-    function removeReservation(id){
-        for (let i = 0; i < reservations.value.length; i++) {
-            const r = reservations.value[i]
-            if (r.getId() == id){
-                reservations.value.splice(id, 1)
-            }
-        }
-    }
-    function getNewId(){
-        return "id" + Math.random().toString(16).slice(2)
+    function getNewId() {
+        return "id" + Math.random().toString(16).slice(2);
     }
 
-    function getReservations(){
+    function getReservations() {
         return reservations.value;
     }
 
-    return {getReservations,getNewId,addRoom ,getRoom, getRooms, addReservation, getReservation, updateReservation, removeReservation}
-})
+    function isRoomAvailable(roomNumber, arriveDate, leaveDate, excludedReservationId = null) {
+        if (!arriveDate || !leaveDate || arriveDate >= leaveDate) return false;
+
+        return !reservations.value.some(reservation =>
+            reservation.getId() != excludedReservationId &&
+            reservation.getRoomNumber() == roomNumber &&
+            arriveDate < reservation.getLeaveDate() &&
+            leaveDate > reservation.getArriveDate()
+        );
+    }
+
+    return {
+        getReservations,
+        getNewId,
+        addRoom,
+        getRoom,
+        getRooms,
+        addReservation,
+        getReservation,
+        updateReservation,
+        removeReservation,
+        isRoomAvailable
+    };
+});

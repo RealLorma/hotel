@@ -1,105 +1,115 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { hotelState } from '../state/hotelState';
-import Reservation from '../classes/Reservation'
+import Reservation from '../classes/Reservation';
 
-const state = hotelState()
-
+const state = hotelState();
 const name = ref("");
-const roomNumber = ref();
-const numberOfGuests = ref();
-const arriveDate = ref();
-const leaveDate = ref();
+const roomNumber = ref("");
+const numberOfGuests = ref("");
+const arriveDate = ref("");
+const leaveDate = ref("");
+const message = ref("");
+const messageType = ref("");
+
+const selectedRoom = computed(() => state.getRoom(roomNumber.value));
 
 const addRes = () => {
-    state.addReservation(new Reservation(state.getNewId(), name.value, roomNumber.value, arriveDate.value, leaveDate.value, numberOfGuests.value))
-    name.value = roomNumber.value = numberOfGuests.value = arriveDate.value = leaveDate.value = ""
-}
+    message.value = "";
+
+    if (!name.value.trim() || !roomNumber.value || !numberOfGuests.value || !arriveDate.value || !leaveDate.value) {
+        showMessage("Minden mező kitöltése kötelező!", "error");
+        return;
+    }
+
+    if (arriveDate.value >= leaveDate.value) {
+        showMessage("A távozás dátuma későbbi kell legyen az érkezésnél!", "error");
+        return;
+    }
+
+    if (Number(numberOfGuests.value) < 1) {
+        showMessage("A vendégek száma legalább 1 fő!", "error");
+        return;
+    }
+
+    const room = state.getRoom(roomNumber.value);
+    if (!room || Number(numberOfGuests.value) > room.getCapacity()) {
+        showMessage(`Ez a szoba legfeljebb ${room?.getCapacity() || 0} vendéget fogadhat!`, "error");
+        return;
+    }
+
+    if (!state.isRoomAvailable(roomNumber.value, arriveDate.value, leaveDate.value)) {
+        showMessage("A szoba már foglalt a választott időszakban!", "error");
+        return;
+    }
+
+    const reservation = new Reservation(
+        state.getNewId(),
+        name.value.trim(),
+        roomNumber.value,
+        arriveDate.value,
+        leaveDate.value,
+        Number(numberOfGuests.value)
+    );
+
+    state.addReservation(reservation);
+    name.value = "";
+    roomNumber.value = "";
+    numberOfGuests.value = "";
+    arriveDate.value = "";
+    leaveDate.value = "";
+    showMessage("A foglalás sikeresen rögzítve!", "success");
+};
+
+const showMessage = (text, type) => {
+    message.value = text;
+    messageType.value = type;
+};
 </script>
 
 <template>
-    <section>
+    <section id="uj-foglalas-section">
         <div class="booking-container">
             <section class="intro">
-                <div class="eyebrow">
-                    FOGLALÁSKEZELÉS
-                </div>
-                <h1>
-                    Érkezéstől a távozásig,<br>
-                    egyszerűen.
-                </h1>
-                <p class="intro-description">
-                    A rendszer automatikusan ellenőrzi a dátumokat,
-                    a szoba kapacitását és az esetleges ütközéseket.
-                </p>
+                <div class="eyebrow">FOGLALÁSKEZELÉS</div>
+                <h1>Érkezéstől a távozásig,<br>egyszerűen.</h1>
+                <p class="intro-description">A rendszer automatikusan ellenőrzi a dátumokat, a szoba kapacitását és az esetleges ütközéseket.</p>
                 <ul class="benefits">
-                    <li>
-                        <span class="check">✓</span>
-                        Azonnali elérhetőség-ellenőrzés
-                    </li>
-                    <li>
-                        <span class="check">✓</span>
-                        Biztonságos módosítás
-                    </li>
-                    <li>
-                        <span class="check">✓</span>
-                        Egyértelmű visszajelzések
-                    </li>
+                    <li><span class="check">✓</span>Azonnali elérhetőség-ellenőrzés</li>
+                    <li><span class="check">✓</span>Biztonságos módosítás</li>
+                    <li><span class="check">✓</span>Egyértelmű visszajelzések</li>
                 </ul>
             </section>
             <section class="booking-card">
                 <header class="form-header">
-                    <div class="eyebrow">
-                        GYORS ÜGYINTÉZÉS
-                    </div>
+                    <div class="eyebrow">GYORS ÜGYINTÉZÉS</div>
                     <h2>Új foglalás</h2>
                     <p>Minden mező kitöltése kötelező.</p>
                 </header>
-                <form>
+                <form @submit.prevent="addRes">
                     <div class="form-group">
-                        <label for="guestName">
-                            Vendég neve
-                        </label>
-                        <div class="input-with-icon">
-                            <span class="input-icon">♙</span>
-                            <input type="text" id="guestName" placeholder="pl. Kiss Júlia" v-model="name">
-                        </div>
+                        <label for="guestName">Vendég neve</label>
+                        <div class="input-with-icon"><span class="input-icon">♙</span><input type="text" id="guestName" placeholder="pl. Kiss Júlia" v-model="name" required></div>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="room">
-                                Szoba
-                            </label>
-                            <select id="room" v-model="roomNumber">
+                            <label for="room">Szoba</label>
+                            <select id="room" v-model="roomNumber" required>
                                 <option value="">Válasszon szobát</option>
-                                <option v-for="r in state.getRooms()" :value="r.getNumber()">{{ r.getNumber() }}
-                                </option>
+                                <option v-for="room in state.getRooms()" :key="room.getNumber()" :value="room.getNumber()">{{ room.getNumber() }} — {{ room.getTypeOfRoom() }}</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="guests">
-                                Vendégek
-                            </label>
-                            <input type="number" id="guests" placeholder="" v-model="numberOfGuests">
+                            <label for="guests">Vendégek</label>
+                            <input type="number" id="guests" min="1" :max="selectedRoom?.getCapacity() || undefined" v-model="numberOfGuests" required>
                         </div>
                     </div>
                     <div class="form-row equal">
-                        <div class="form-group">
-                            <label for="arrival">
-                                Érkezés
-                            </label>
-                            <input type="date" id="arrival" v-model="arriveDate">
-                        </div>
-                        <div class="form-group">
-                            <label for="departure">
-                                Távozás
-                            </label>
-                            <input type="date" id="departure" v-model="leaveDate">
-                        </div>
+                        <div class="form-group"><label for="arrival">Érkezés</label><input type="date" id="arrival" v-model="arriveDate" required></div>
+                        <div class="form-group"><label for="departure">Távozás</label><input type="date" id="departure" v-model="leaveDate" required></div>
                     </div>
-                    <button type="button" class="submit-button" @click="addRes">
-                        ✓ Foglalás rögzítése
-                    </button>
+                    <p v-if="message" class="form-message" :class="messageType">{{ message }}</p>
+                    <button type="submit" class="submit-button">✓ Foglalás rögzítése</button>
                 </form>
             </section>
         </div>
@@ -292,6 +302,22 @@ body {
     grid-template-columns: 1fr 1fr;
 }
 
+.form-message {
+    margin: 2px 0 8px;
+    padding: 8px 10px;
+    border-radius: 5px;
+    font-size: 11px;
+}
+
+.form-message.success {
+    background: #e8f5ef;
+    color: #1d6a50;
+}
+
+.form-message.error {
+    background: #fdebea;
+    color: #a33a36;
+}
 
 .submit-button {
     width: 100%;

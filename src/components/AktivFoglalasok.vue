@@ -1,9 +1,73 @@
 <script setup>
+import { computed, ref } from 'vue';
 import { hotelState } from '../state/hotelState';
-
-
+import Reservation from '../classes/Reservation';
 
 const state = hotelState();
+const keresesiSzoveg = ref("");
+const editingId = ref(null);
+const editName = ref("");
+const editRoom = ref("");
+const editGuests = ref("");
+const editArrival = ref("");
+const editDeparture = ref("");
+
+const filteredReservations = computed(() => {
+    const search = keresesiSzoveg.value.trim().toLowerCase();
+    return [...state.getReservations()]
+        .filter(reservation => reservation.getName().toLowerCase().includes(search))
+        .sort((a, b) => a.getArriveDate().localeCompare(b.getArriveDate()));
+});
+
+const getRoomType = (roomNumber) => {
+    const room = state.getRoom(roomNumber);
+    return room ? room.getTypeOfRoom() : "Ismeretlen";
+};
+
+const removeReservation = (reservation) => {
+    if (confirm(`${reservation.getName()} foglalásának törlése?`)) {
+        state.removeReservation(reservation.getId());
+    }
+};
+
+const startEdit = (reservation) => {
+    editingId.value = reservation.getId();
+    editName.value = reservation.getName();
+    editRoom.value = reservation.getRoomNumber();
+    editGuests.value = reservation.getNumberOfGuests();
+    editArrival.value = reservation.getArriveDate();
+    editDeparture.value = reservation.getLeaveDate();
+};
+
+const cancelEdit = () => {
+    editingId.value = null;
+};
+
+const saveEdit = (reservation) => {
+    const room = state.getRoom(editRoom.value);
+    if (!editName.value.trim() || !editArrival.value || !editDeparture.value || !editGuests.value) {
+        alert("Minden mező kitöltése kötelező!");
+        return;
+    }
+    if (editArrival.value >= editDeparture.value) {
+        alert("A távozás dátuma későbbi kell legyen az érkezésnél!");
+        return;
+    }
+    if (!room || Number(editGuests.value) > room.getCapacity()) {
+        alert(`Ez a szoba legfeljebb ${room?.getCapacity() || 0} vendéget fogadhat!`);
+        return;
+    }
+    if (!state.isRoomAvailable(editRoom.value, editArrival.value, editDeparture.value, reservation.getId())) {
+        alert("A szoba már foglalt a választott időszakban!");
+        return;
+    }
+
+    state.updateReservation(reservation.getId(), new Reservation(
+        reservation.getId(), editName.value.trim(), editRoom.value,
+        editArrival.value, editDeparture.value, Number(editGuests.value)
+    ));
+    cancelEdit();
+};
 </script>
 
 <template>
@@ -24,48 +88,69 @@ const state = hotelState();
             <table>
                 <thead>
                     <tr>
-                        <th scope="col">Azonosító</th>
-                        <th scope="col">Vendég</th>
-                        <th scope="col">Szoba</th>
-                        <th scope="col">Időszak</th>
-                        <th scope="col">Fő</th>
-                        <th scope="col"><span class="visually-hidden">Műveletek</span></th>
+                        <th>Azonosító</th>
+                        <th>Vendég</th>
+                        <th>Szoba</th>
+                        <th>Időszak</th>
+                        <th>Fő</th>
+                        <th><span class="visually-hidden">Műveletek</span></th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="r in state.getReservations()">
-                        <td class="reservation-id">#{{ r.getId() }}</td>
-                        <td class="guest-name">{{ r.getName() }}</td>
-                        <td>
-                            <span class="room-number">{{ r.getRoomNumber() }}</span>
-                            <span class="room-type">
-                                {{ }}
-                            </span>
-                        </td>
-                        <td class="date-range">
-                            {{r.getArriveDate() }}
-                            <span aria-hidden="true">→</span>
-                            {{ r.getLeaveDate() }}
-                        </td>
-                        <td>{{r.getNumberOfGuests() }}</td>
-                        <td>
-                            <div class="reservation-actions">
-                                <button type="button" class="action-button edit-button"
-                                    :aria-label="`foglalásának módosítása`">
-                                    ✎
-                                </button>
-                                <button type="button" class="action-button delete-button"
-                                    :aria-label="`foglalásának törlése`">
-                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                                        <path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" />
-                                    </svg>
-                                </button>
-                            </div>
-                        </td>
+                    <tr v-for="reservation in filteredReservations" :key="reservation.getId()">
+                        <template v-if="editingId === reservation.getId()">
+                            <td class="reservation-id">#{{ reservation.getId() }}</td>
+                            <td><input v-model="editName" class="edit-input" aria-label="Vendég neve"></td>
+                            <td>
+                                <select v-model="editRoom" class="edit-input" aria-label="Szoba">
+                                    <option v-for="room in state.getRooms()" :key="room.getNumber()" :value="room.getNumber()">
+                                        {{ room.getNumber() }}
+                                    </option>
+                                </select>
+                            </td>
+                            <td>
+                                <div class="edit-date-row">
+                                    <input v-model="editArrival" type="date" class="edit-input">
+                                    <input v-model="editDeparture" type="date" class="edit-input">
+                                </div>
+                            </td>
+                            <td>
+                                <input v-model="editGuests" type="number" min="1" class="edit-input guests-input">
+                            </td>
+                            <td>
+                                <div class="reservation-actions">
+                                    <button type="button" class="action-button save-button" title="Mentés" @click="saveEdit(reservation)">✓</button>
+                                    <button type="button" class="action-button cancel-button" title="Mégse" @click="cancelEdit">×</button>
+                                </div>
+                            </td>
+                        </template>
+                        <template v-else>
+                            <td class="reservation-id">#{{ reservation.getId() }}</td>
+                            <td class="guest-name">{{ reservation.getName() }}</td>
+                            <td>
+                                <span class="room-number">{{ reservation.getRoomNumber() }}</span>
+                                <span class="room-type">{{ getRoomType(reservation.getRoomNumber()) }}</span>
+                            </td>
+                            <td class="date-range">
+                                {{ reservation.getArriveDate() }}
+                                <span>→</span>
+                                {{ reservation.getLeaveDate() }}
+                            </td>
+                            <td>{{ reservation.getNumberOfGuests() }}</td>
+                            <td>
+                                <div class="reservation-actions">
+                                    <button type="button" class="action-button edit-button" :aria-label="`${reservation.getName()} foglalásának módosítása`" @click="startEdit(reservation)">✎</button>
+                                    <button type="button" class="action-button delete-button" :aria-label="`${reservation.getName()} foglalásának törlése`" @click="removeReservation(reservation)">
+                                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                                            <path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </template>
                     </tr>
-                    <tr>
-                        <td colspan="6" class="empty-state">
-                        </td>
+                    <tr v-if="filteredReservations.length === 0">
+                        <td colspan="6" class="empty-state">Nincs találat.</td>
                     </tr>
                 </tbody>
             </table>
@@ -238,6 +323,31 @@ td {
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     clip-path: inset(50%);
+}
+
+.edit-input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #dce5e0;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 0.82rem;
+    color: #25443d;
+}
+
+.edit-date-row {
+    display: flex;
+    gap: 8px;
+}
+
+.guests-input {
+    -moz-appearance: textfield;
+}
+
+.guests-input::-webkit-outer-spin-button,
+.guests-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }
 
 @media (max-width: 600px) {

@@ -4,40 +4,56 @@ import AktivFoglalasok from './components/AktivFoglalasok.vue';
 import SzobakElerhetosege from './components/SzobakElerhetosege.vue';
 import UjFoglalas from './components/UjFoglalas.vue';
 import { roomsData } from './data/roomsData.js';
-import { ref } from 'vue';
+import { computed } from 'vue';
 import { hotelState } from './state/hotelState.js';
 import { reservationsData } from './data/reservationData.js';
 import Reservation from './classes/Reservation.js';
 
-
 const state = hotelState();
 
-const init = ()=>{
-    for (let i = 0; i < roomsData.length; i++) {
-        const r = new Room(roomsData[i].number, roomsData[i].typeOfRoom, roomsData[i].capacity, roomsData[i].price);
-        state.addRoom(r);
-    }
+const init = () => {
+    roomsData.forEach(roomData => {
+        state.addRoom(new Room(roomData.number, roomData.typeOfRoom, roomData.capacity, roomData.price));
+    });
 
-    for (let i = 0; i < reservationsData.length; i++) {
-        var c = reservationsData[i];
-        state.addReservation(new Reservation(c.id, c.name, c.roomNumber, c.arriveDate, c.leaveDate, c.numberOfGuests))
-        
+    if (state.getReservations().length === 0) {
+        reservationsData.forEach(reservationData => {
+            state.addReservation(new Reservation(
+                reservationData.id,
+                reservationData.name,
+                reservationData.roomNumber,
+                reservationData.arriveDate,
+                reservationData.leaveDate,
+                reservationData.numberOfGuests
+            ));
+        });
     }
-}
-    
+};
 
-init()
+init();
+
+const today = new Date().toISOString().slice(0, 10);
+const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+const roomCount = computed(() => state.getRooms().length);
+const reservationCount = computed(() => state.getReservations().length);
+const freeRoomCount = computed(() => state.getRooms().filter(room =>
+    state.isRoomAvailable(room.getNumber(), today, tomorrow)
+).length);
+
+const scrollTo = (id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
 </script>
 
 <template>
     <header>
         <nav class="navbar bg-body-tertiary">
             <div class="container-fluid">
-                <a class="navbar-brand padl">Harmónia</a>
-                <form class="d-flex padr" role="search">
-                    <button type="button" class="btn opcio">Szobák</button>
-                    <button type="button" class="btn opcio">Foglalások</button>
-                    <button type="button" class="btn btn-light">+Új foglalás</button>
+                <a class="navbar-brand padl" href="#">Harmónia</a>
+                <form class="d-flex padr" role="search" @submit.prevent>
+                    <button type="button" class="btn opcio" @click="scrollTo('szobak')">Szobák</button>
+                    <button type="button" class="btn opcio" @click="scrollTo('aktiv-foglalasok')">Foglalások</button>
+                    <button type="button" class="btn btn-light" @click="scrollTo('uj-foglalas')">+Új foglalás</button>
                 </form>
             </div>
         </nav>
@@ -45,47 +61,34 @@ init()
             <div class="d-flex flex-wrap">
                 <div>
                     <p class="sneaky-cim">🔆 recepciós munkafelület</p>
-                    <h1>
-                        Minden foglalás <br> <i>Egy helyen.</i>
-                    </h1>
-                    <p class="leiras">Tekintse át a szobák állapotát, kezelje a vendégek foglalásait gyorsan és
-                        magabiztosan.
-                    </p>
+                    <h1>Minden foglalás <br> <i>Egy helyen.</i></h1>
+                    <p class="leiras">Tekintse át a szobák állapotát, kezelje a vendégek foglalásait gyorsan és magabiztosan.</p>
                 </div>
                 <div class="d-flex infok m-5">
-                    <div class="col  border-end text-center p-4">
-                        <p class="adat">{{  }}</p>
-                        <p class="kicsi">szoba</p>
+                    <div class="col border-end text-center p-4">
+                        <p class="adat">{{ roomCount }}</p><p class="kicsi">szoba</p>
                     </div>
-                    <div class="col  border-end text-center p-4">
-                        <p class="adat">{{  }}</p>
-                        <p class="kicsi">foglalás</p>
+                    <div class="col border-end text-center p-4">
+                        <p class="adat">{{ reservationCount }}</p><p class="kicsi">foglalás</p>
                     </div>
-                    <div class="col  text-center p-4">
-                        <p class="adat">{{  }}</p>
-                        <p class="kicsi">szabad most</p>
+                    <div class="col text-center p-4">
+                        <p class="adat">{{ freeRoomCount }}</p><p class="kicsi">szabad most</p>
                     </div>
                 </div>
             </div>
         </div>
     </header>
     <main class="bg-light">
-        <SzobakElerhetosege/>
-        <UjFoglalas/>
+        <div id="szobak"><SzobakElerhetosege /></div>
+        <div id="uj-foglalas"><UjFoglalas /></div>
         <AktivFoglalasok />
     </main>
     <footer>
-        <div class="container text-center">
+        <div class="container text-center py-3">
             <div class="row align-items-start">
-                <div class="col">
-                    &copy; 2026 Harmonia Hotel
-                </div>
-                <div class="col">
-                    Minden jog fenntartva!
-                </div>
-                <div class="col">
-                    Recepciós foglaláskezelő
-                </div>
+                <div class="col">&copy; 2026 Harmonia Hotel</div>
+                <div class="col">Minden jog fenntartva!</div>
+                <div class="col">Recepciós foglaláskezelő</div>
             </div>
         </div>
     </footer>
